@@ -7,7 +7,7 @@ Use the Node.js version in [.node-version](.node-version):
 ```sh
 npm ci
 npm run check
-docker build --tag passnip .
+docker build --tag neverknown .
 ```
 
 Edit the frontend directly in `dist/`; there is no frontend build step. The Go container server is in `docker/`. Follow [.editorconfig](.editorconfig), format Go with `gofmt`, and use the checks configured in [.trunk/trunk.yaml](.trunk/trunk.yaml).
@@ -22,7 +22,7 @@ The [main](.github/main-ruleset.json) and [version-tag](.github/release-ruleset.
 
 ## Publishing
 
-The [Verify workflow](.github/workflows/verify.yml) publishes tested multiarch images to `ghcr.io/forbish/passnip`:
+The [Verify workflow](.github/workflows/verify.yml) publishes tested multiarch images to `ghcr.io/forbish/neverknown`:
 
 - Successful `main` builds publish `latest` and `sha-<full-commit-sha>`.
 - Version tags publish the matching numbered image and a GitHub Release containing the static site archive and SHA-256 checksum. They do not move `latest`.
@@ -31,7 +31,7 @@ Both architectures request SLSA provenance and use Docker's containerd image sto
 
 ### GitHub Pages
 
-The [Passnip site](https://passnip.forb.sh/) is deployed from the
+The [NeverKnown site](https://neverknown.forb.sh/) is deployed from the
 checked-in `dist/` directory after Verify succeeds on protected `main`. The
 Pages job reuses that result. It skips pull requests, tag pushes and versioned
 release recovery. To retry the current site, run **Verify** from `main` with

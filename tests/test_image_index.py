@@ -1,4 +1,4 @@
-"""Regression fixtures from Passnip's failed GHCR publish on 2026-12-17."""
+"""Regression fixtures from the failed GHCR publish on 2026-12-17."""
 
 import copy
 import hashlib

@@ -1,12 +1,12 @@
-# Passnip
+# NeverKnown
 
-A browser-based password, PIN, token, hex, and UUID generator. Values stay hidden until revealed.
+You weren't going to remember it anyway. Generate a long, random password, paste it where it's needed and let your password manager take it from there.
 
-![Passnip](docs/screenshot.webp)
+![NeverKnown](docs/screenshot.webp)
 
 ```sh
-docker run -d --name passnip --read-only --cap-drop ALL --security-opt no-new-privileges \
-  -p 127.0.0.1:8080:8080 ghcr.io/forbish/passnip
+docker run -d --name neverknown --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -p 127.0.0.1:8080:8080 ghcr.io/forbish/neverknown
 ```
 
 [Development and releases](DEVELOPERS.md)
