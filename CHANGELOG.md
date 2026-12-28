@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.4.1]
+
+- Added an iridescent lock icon with a glass background that follows the selected theme.
+
 ## [1.4.0]
 
 - Renamed Passnip to NeverKnown. The site is now at [neverknown.forb.sh](https://neverknown.forb.sh/) and the container image is available at `ghcr.io/forbish/neverknown`.

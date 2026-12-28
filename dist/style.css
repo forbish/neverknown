@@ -108,11 +108,11 @@ header {
   color: var(--chrome-ink);
   text-shadow: 0 1px 8px var(--chrome-shadow);
 }
-header img {
+header img.panel {
   display: block;
   margin: 0 auto 0.85rem;
   border-radius: 15px;
-  box-shadow: 0 3px 12px #071a2066;
+  box-shadow: 0 3px 12px var(--panel-shadow);
 }
 h1 {
   margin: 0;
