@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/social-preview.png" alt="" height="320" />
+</p>
+
 # NeverKnown
 
 You weren't going to remember it anyway. Generate a long, random password, paste it where it's needed and let your password manager take it from there.
