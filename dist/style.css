@@ -7,6 +7,7 @@
     sans-serif;
   --bg: #d5d5e9;
   --panel: #eeedf8;
+  --panel-blur: 20px;
   --glass: rgb(250 247 255 / 0.17);
   --edge: rgb(255 255 255 / 0.82);
   --reflection: rgb(255 255 255 / 0.25);
@@ -60,7 +61,12 @@
   --appearance-ink: #eee0ff;
   --chrome-shadow: rgb(12 6 26 / 0.8);
   --background-image: var(--dark-background);
-  --scrim: linear-gradient(180deg, #10091d25, #10091d00 65%, #10091d40);
+  --scrim: linear-gradient(180deg, #10091d80, #10091d00 65%, #10091d40);
+}
+@media (max-width: 650px) {
+  :root {
+    --panel-blur: 10px;
+  }
 }
 @media (max-width: 650px) and (orientation: portrait) {
   :root {
@@ -134,10 +140,8 @@ button.background-mode {
   padding: 0;
   border-color: var(--edge);
   border-radius: 50%;
-  background: var(--soft);
+  background: var(--panel);
   color: var(--appearance-ink);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 button.background-mode:focus-visible {
   outline-color: var(--focus);
@@ -159,21 +163,22 @@ button.background-mode:focus-visible {
     inset 0 1px 0 var(--reflection);
 }
 @supports (
-  (-webkit-backdrop-filter: blur(16px)) or (backdrop-filter: blur(16px))
+  (-webkit-backdrop-filter: blur(20px)) or (backdrop-filter: blur(20px))
 ) {
+  button.background-mode {
+    background: var(--soft);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
   .panel {
     background:
       linear-gradient(145deg, var(--reflection), transparent 58%), var(--glass);
-    -webkit-backdrop-filter: blur(20px) saturate(145%);
-    backdrop-filter: blur(20px) saturate(145%);
+    -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(145%);
+    backdrop-filter: blur(var(--panel-blur)) saturate(145%);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  button.background-mode {
-    background: var(--panel);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  button.background-mode,
   .panel {
     background: var(--panel);
     -webkit-backdrop-filter: none;
