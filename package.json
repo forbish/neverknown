@@ -7,9 +7,9 @@
     "node": ">=26"
   },
   "scripts": {
-    "test": "node --test --test-isolation=none",
+    "test": "node --test --test-isolation=none \"tests/**/*.test.mjs\"",
     "check": "npm run format:check && node scripts/sync-version.mjs --check && npm test",
-    "format:check": "prettier --check .",
+    "format:check": "node scripts/check-format.mjs",
     "version:sync": "node scripts/sync-version.mjs",
     "version": "npm run version:sync"
   },

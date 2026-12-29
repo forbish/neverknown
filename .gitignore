@@ -16,8 +16,3 @@ coverage/
 *.kdbx
 *.zip
 *.tar
-
-# Local research for a separate native app.
-docs/password-manager-integration.md
-
-/.scratch/
