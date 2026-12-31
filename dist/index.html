@@ -199,9 +199,8 @@
             <select id="value-type">
               <option value="alphanumeric">Alphanumeric</option>
               <option value="pin">Numeric</option>
-              <option value="base64">Base64 secret</option>
-              <option value="base64url">Base64url secret</option>
               <option value="hex">Hexadecimal</option>
+              <option value="base64">Base64</option>
               <option value="uuid">UUID / GUID</option>
             </select>
           </div>
@@ -236,6 +235,23 @@
             value="500"
             aria-valuetext="32 characters"
           />
+        </div>
+        <div id="base64-format" hidden>
+          <label class="row">
+            <span class="row-copy"
+              ><span id="url-label">URL-safe</span>
+              <small id="url-help"
+                >Uses - and _ instead of + and /, without padding.</small
+              ></span
+            >
+            <input
+              id="urlSafe"
+              type="checkbox"
+              role="switch"
+              aria-labelledby="url-label"
+              aria-describedby="url-help"
+            />
+          </label>
         </div>
         <div id="modifiers">
           <div class="classes">

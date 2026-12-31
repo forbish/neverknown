@@ -520,16 +520,33 @@ test("a pending copy cannot report success for a value replaced by settings", as
 
 test("Base64 byte settings regenerate, report entropy, and restore with consent", () => {
   const app = mount(null);
-  app.node("value-type").value = "base64url";
+  app.node("value-type").value = "base64";
   app.act("value-type:change");
   assert.equal(app.node("length-label").textContent, "Bytes");
   assert.match(app.node("strength").dataset.tooltip, /256 bits/);
   app.node("length-number").valueAsNumber = 64;
   app.act("length-number:input");
+  assert.equal(app.node("urlSafe").checked, false);
+  assert.equal(app.node("placeholder").textContent, "*".repeat(88));
+  app.node("urlSafe").checked = true;
+  app.act("urlSafe:change", { target: app.node("urlSafe") });
   assert.equal(app.node("placeholder").textContent, "*".repeat(86));
   assert.match(app.node("strength").dataset.tooltip, /512 bits/);
   app.optIn();
   const restored = mount(app.stored());
-  assert.equal(restored.node("value-type").value, "base64url");
+  assert.equal(restored.node("value-type").value, "base64");
+  assert.equal(restored.node("urlSafe").checked, true);
   assert.equal(restored.node("length-number").value, 64);
+});
+
+test("saved Base64url preferences open Base64 in URL-safe mode", () => {
+  const app = mount(
+    JSON.stringify({ saveSettings: true, type: "base64url", tokenBytes: 2 }),
+  );
+  assert.equal(app.node("value-type").value, "base64");
+  assert.equal(app.node("urlSafe").checked, true);
+  assert.equal(app.node("placeholder").textContent, "***");
+  app.node("value-type").value = "hex";
+  app.act("value-type:change");
+  assert.equal(app.node("base64-format").hidden, true);
 });

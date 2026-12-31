@@ -35,7 +35,7 @@ const status = byId("status");
 const strength = byId("strength");
 const saveSettings = byId("save-settings");
 const characterSwitches = ["upper", "lower", "digits"];
-const savedSwitches = [...characterSwitches, "exclude", "revealed"];
+const savedSwitches = [...characterSwitches, "exclude", "urlSafe", "revealed"];
 const savedLengths = ["length", "pinLength", "hexLength", "tokenBytes"];
 const savedFields = [
   ...savedSwitches,
@@ -45,14 +45,13 @@ const savedFields = [
   "uuidWrapper",
   "symbols",
 ];
-const switches = [...characterSwitches, "exclude", "customEnabled"];
+const switches = [...characterSwitches, "exclude", "urlSafe", "customEnabled"];
 const options = { ...defaults };
 const valueLabels = {
   alphanumeric: "Password",
   pin: "Numeric",
   hex: "Hexadecimal",
-  base64: "Base64 secret",
-  base64url: "Base64url secret",
+  base64: "Base64",
   uuid: "UUID / GUID",
 };
 
@@ -79,6 +78,10 @@ try {
   options.symbols = normalizeSymbols(stored?.symbols);
   for (const key of savedSwitches) {
     if (typeof stored?.[key] === "boolean") options[key] = stored[key] === true;
+  }
+  if (stored?.type === "base64url") {
+    options.type = "base64";
+    options.urlSafe = true;
   }
   for (const key of savedLengths) {
     if (
@@ -208,6 +211,7 @@ function regenerate() {
 function renderOptions() {
   type.value = options.type;
   uuidWrapper.value = options.uuidWrapper;
+  byId("base64-format").hidden = options.type !== "base64";
   byId("uuid-format").hidden = options.type !== "uuid";
   byId("modifiers").hidden = options.type !== "alphanumeric";
   const editableLength = options.type !== "uuid";
@@ -246,9 +250,7 @@ function renderStrength() {
 function lengthKey() {
   if (options.type === "pin" || options.type === "hex")
     return options.type + "Length";
-  return options.type === "base64" || options.type === "base64url"
-    ? "tokenBytes"
-    : "length";
+  return options.type === "base64" ? "tokenBytes" : "length";
 }
 
 function selectedLength() {
