@@ -16,8 +16,8 @@
   --muted: #403858;
   --line: rgb(50 37 86 / 0.24);
   --soft: rgb(255 255 255 / 0.41);
-  --accent: linear-gradient(150deg, #fff8ff, #dbb8f4);
-  --accent-ink: #211742;
+  --accent: linear-gradient(150deg, var(--active), var(--thumb));
+  --accent-ink: #ffffff;
   --active: #833db4;
   --focus: #61258c;
   --weak: #ed4059;
