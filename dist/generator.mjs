@@ -7,7 +7,9 @@ export const defaults = Object.freeze({
   digits: true,
   symbols: "common",
   pinLength: 8,
+  hexLength: 32,
   tokenBytes: 32,
+  urlSafe: false,
   revealed: false,
   type: "alphanumeric",
   uuidWrapper: "",
@@ -205,17 +207,23 @@ export function isValueType(type) {
 
 export function generationOptions(options) {
   if (!isValueType(options.type)) return options;
-  const preset = presets[options.type];
+  const preset =
+    options.type === "base64" && options.urlSafe
+      ? presets.base64url
+      : presets[options.type];
   if (options.type === "base64" || options.type === "base64url") {
     const byteLength = options.tokenBytes;
     const length =
-      options.type === "base64"
+      preset.type === "base64"
         ? 4 * Math.ceil(byteLength / 3)
         : Math.ceil((byteLength * 4) / 3);
     return { ...preset, byteLength, length };
   }
-  if (options.type === "pin")
-    return { ...preset, length: options.pinLength ?? preset.length };
+  if (options.type === "pin" || options.type === "hex")
+    return {
+      ...preset,
+      length: options[options.type + "Length"] ?? preset.length,
+    };
   if (options.type !== "uuid") return preset ?? options;
 
   const uuidWrapper = normalizeUuidWrapper(options.uuidWrapper);
