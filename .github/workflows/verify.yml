@@ -82,7 +82,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.version.outputs.publish == 'true' || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.ref_protected)
         with:
-          name: verified-release
+          name: verified-release-${{ github.run_attempt }}
           path: release/
           if-no-files-found: error
           retention-days: 1
@@ -130,6 +130,7 @@ jobs:
           [[ "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image")" == "$VERSION" ]]
           user="$(docker inspect --format '{{.Config.User}}' "$image")"
           [[ -n "$user" && "$user" != "root" && "$user" != "root:"* && "$user" != "0" && "$user" != "0:"* ]]
+          docker image inspect --format '{{.Id}}' "$image" > "image-$ARCH.id"
           container="$(docker run --detach --read-only --cap-drop=ALL \
             --security-opt=no-new-privileges --publish 127.0.0.1::8080 "$image")"
           trap 'docker logs "$container" || true; docker rm -f "$container"' EXIT
@@ -152,8 +153,10 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: needs.tests.outputs.publish == 'true' || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.ref_protected)
         with:
-          name: verified-image-${{ matrix.arch }}
-          path: image-${{ matrix.arch }}.tar.gz
+          name: verified-image-${{ matrix.arch }}-${{ github.run_attempt }}
+          path: |
+            image-${{ matrix.arch }}.tar.gz
+            image-${{ matrix.arch }}.id
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -196,7 +199,7 @@ jobs:
       contents: write
       packages: write
     concurrency:
-      group: publish-${{ github.repository }}-${{ github.ref }}
+      group: publish-${{ github.repository }}-${{ inputs.release_tag || github.ref_name }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -210,12 +213,15 @@ jobs:
           daemon-config: '{"features":{"containerd-snapshotter":true}}'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: verified-release
+          name: verified-release-${{ github.run_attempt }}
           path: release
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: verified-image-*
-          merge-multiple: true
+          name: verified-image-amd64-${{ github.run_attempt }}
+          path: release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-image-arm64-${{ github.run_attempt }}
           path: release
       - name: Publish tested multiarch images and release
         env:
@@ -227,6 +233,12 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           tag="v$VERSION"
+          verify_release_files() {
+            [[ "$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq .immutable)" == true ]]
+            for file in "neverknown-$VERSION.tar.gz" SHA256SUMS; do
+              gh release download "$tag" --pattern "$file" --output - | cmp "release/$file" -
+            done
+          }
           (cd release && sha256sum --check SHA256SUMS)
           if [[ "$IS_RELEASE" != true ]]; then
             main_sha="$(gh api "repos/$GH_REPO/commits/main" --jq .sha)"
@@ -241,17 +253,32 @@ jobs:
             release_draft="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" |
               jq -sr --arg tag "$tag" '[.[][] | select(.tag_name == $tag) | .draft][0]')"
             if [[ "$release_draft" == false ]]; then
-              echo "Release $tag is already published for this commit."
+              verify_release_files
+              echo "Release $tag is already published and verified for this commit."
               exit 0
             fi
-            index_tag="$VERSION"
+            if [[ "$release_draft" != null ]]; then
+              echo "::error::Reconcile the existing draft and registry digest before retrying."
+              exit 1
+            fi
+            index_tag="candidate-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           fi
           printf '%s\n' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
+          if [[ "$IS_RELEASE" == true ]]; then
+            if lookup="$(docker buildx imagetools inspect "$image:$VERSION" 2>&1)" ||
+              [[ "$lookup" != "ERROR: $image:$VERSION: not found" ]]; then
+              echo "::error::Cannot confirm the numbered image is absent. Reconcile before retrying."
+              exit 1
+            fi
+          fi
           manifests=()
           for arch in amd64 arm64; do
             local_image="pwgen:verify-$arch"
+            tested_id="$(cat "release/image-$arch.id")"
+            [[ "$tested_id" =~ ^sha256:[0-9a-f]{64}$ ]]
             docker load --input "release/image-$arch.tar.gz"
+            [[ "$(docker image inspect --format '{{.Id}}' "$local_image")" == "$tested_id" ]]
             [[ "$(docker inspect --format '{{.Architecture}}' "$local_image")" == "$arch" ]]
             [[ "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$local_image")" == "$SOURCE_SHA" ]]
             [[ "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$local_image")" == "$VERSION" ]]
@@ -260,6 +287,7 @@ jobs:
             docker push "$image:sha-$SOURCE_SHA-$arch" | tee "release/push-$arch.log"
             digest="$(sed -nE 's/^.*: digest: (sha256:[0-9a-f]{64}) size: [0-9]+$/\1/p' "release/push-$arch.log")"
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            python3 scripts/verify-image-index.py archive "release/image-$arch.tar.gz" "$arch" --receipt "$digest"
             manifests+=("$digest")
           done
           docker buildx imagetools create --tag "$image:$index_tag" \
@@ -278,8 +306,9 @@ jobs:
             [[ "$(docker buildx imagetools inspect "$image:latest" --format '{{.Manifest.Digest}}')" == "$index_digest" ]]
             exit 0
           fi
-          if [[ "$release_draft" == null ]]; then
-            gh release create "$tag" --draft --verify-tag --generate-notes --notes "Container image: $image:$VERSION (linux/amd64, linux/arm64), digest: $index_digest"
-          fi
-          gh release upload "$tag" "release/neverknown-$VERSION.tar.gz" release/SHA256SUMS --clobber
+          gh release create "$tag" --draft --verify-tag --generate-notes --notes "Container image: $image:$VERSION (linux/amd64, linux/arm64), digest: $index_digest"
+          docker buildx imagetools create --tag "$image:$VERSION" "$image@$index_digest"
+          [[ "$(docker buildx imagetools inspect "$image:$VERSION" --format '{{.Manifest.Digest}}')" == "$index_digest" ]]
+          gh release upload "$tag" "release/neverknown-$VERSION.tar.gz" release/SHA256SUMS
           gh release edit "$tag" --draft=false
+          verify_release_files

@@ -154,14 +154,17 @@ class ArchiveReader:
         return provenance
 
 
-def verify_archive(path, architecture):
+def verify_archive(path, architecture, receipt=None):
     with tarfile.open(path) as archive:
         reader = ArchiveReader(archive)
         index = reader.read("index.json")[0]
         require(index.get("schemaVersion") == 2 and index.get("mediaType") in INDEX_TYPES,
                 "expected an OCI archive index")
         require(len(index["manifests"]) == 1, "archive must contain exactly one image reference")
-        source_descriptors(reader.inspect, index["manifests"][0]["digest"], architecture, True)
+        digest = index["manifests"][0]["digest"]
+        source_descriptors(reader.inspect, digest, architecture, True)
+        if receipt is not None:
+            require(receipt == digest, f"{architecture} push receipt differs from tested archive")
 
 
 def main():
@@ -173,6 +176,7 @@ def main():
     archive = commands.add_parser("archive", help="require provenance in a saved image before upload")
     archive.add_argument("path")
     archive.add_argument("architecture", choices=("amd64", "arm64"))
+    archive.add_argument("--receipt", help="require the pushed digest to match the saved reference")
     args = parser.parse_args()
 
     def inspect(digest, field):
@@ -182,7 +186,7 @@ def main():
 
     try:
         if args.command == "archive":
-            verify_archive(args.path, args.architecture)
+            verify_archive(args.path, args.architecture, args.receipt)
         else:
             verify(inspect, args.index_digest, args.amd64_digest, args.arm64_digest, True)
     except (ValueError, KeyError, TypeError, OSError, tarfile.TarError, subprocess.CalledProcessError) as error:
