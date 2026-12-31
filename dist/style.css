@@ -5,7 +5,7 @@
     BlinkMacSystemFont,
     system-ui,
     sans-serif;
-  --bg: #d5d5e9;
+  --bg: #e7d5f5;
   --panel: #eeedf8;
   --panel-blur: 20px;
   --glass: rgb(250 247 255 / 0.17);
@@ -16,16 +16,16 @@
   --muted: #403858;
   --line: rgb(50 37 86 / 0.24);
   --soft: rgb(255 255 255 / 0.41);
-  --accent: linear-gradient(150deg, #fff8ff, #c8b8f4);
+  --accent: linear-gradient(150deg, #fff8ff, #dbb8f4);
   --accent-ink: #211742;
-  --active: #6d53ad;
-  --focus: #584290;
+  --active: #833db4;
+  --focus: #61258c;
   --weak: #ed4059;
   --fair: #ffd02e;
   --strong: #20b96b;
   --signal-ring: #443451;
-  --track: #aca1cc;
-  --thumb: #624b9c;
+  --track: #bfa1d4;
+  --thumb: #7736a6;
   --tooltip-bg: #32264a;
   --tooltip-ink: #ffffff;
   --chrome-ink: #25203d;
@@ -38,7 +38,7 @@
 }
 :root[data-background="dark"] {
   color-scheme: dark;
-  --bg: #161229;
+  --bg: #21122e;
   --panel: #261d3c;
   --glass: rgb(24 17 43 / 0.18);
   --edge: rgb(224 210 255 / 0.3);
@@ -48,13 +48,13 @@
   --muted: #dfd5f1;
   --line: rgb(225 211 255 / 0.22);
   --soft: rgb(241 231 255 / 0.1);
-  --accent: linear-gradient(150deg, #594578, #352650);
+  --accent: linear-gradient(150deg, #694184, #442454);
   --accent-ink: #fbf4ff;
-  --active: #7454b9;
-  --focus: #cabaef;
+  --active: #8b45bf;
+  --focus: #e2bafa;
   --signal-ring: #e9dfff;
-  --track: #64547e;
-  --thumb: #d5c2fa;
+  --track: #75548b;
+  --thumb: #e5c2fa;
   --tooltip-bg: #e9dbfc;
   --tooltip-ink: #281c3b;
   --chrome-ink: #f6efff;
@@ -532,8 +532,7 @@ button.icon-button {
   align-items: center;
   gap: 0.35rem 0.75rem;
 }
-.type select,
-.symbol-options select {
+select {
   grid-area: 1 / 2;
   appearance: none;
   min-width: 0;
@@ -551,21 +550,102 @@ select option {
 }
 .symbol-options select {
   margin-inline-start: auto;
-  width: 9rem;
-  padding-inline-end: 0.5rem;
-  appearance: auto;
+  width: 9.75rem;
+  flex-shrink: 0;
+  padding-inline-end: 1.6rem;
 }
 .type[hidden] {
   display: none;
 }
-.type::after {
+.symbol-options {
+  position: relative;
+}
+.symbol-options::after {
+  position: absolute;
+  inset-inline-end: 1rem;
+}
+select:is(:hover, :open) {
+  border-color: var(--focus);
+}
+:is(.type, .symbol-options):has(select:open)::after {
+  transform: translateY(2px) rotate(225deg);
+}
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  select::picker-icon {
+    display: none;
+  }
+  select::picker(select) {
+    margin-block: 6px;
+    min-width: min(240px, 90vw);
+    max-width: 90vw;
+    max-height: min(420px, 55dvh);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--edge);
+    border-radius: 15px;
+    padding: 5px;
+    box-shadow:
+      0 12px 30px var(--panel-shadow),
+      inset 0 1px var(--reflection),
+      0 0 0 100vmax rgb(20 12 40 / 0.16);
+
+    font: inherit;
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    select::picker(select) {
+      background: color-mix(in srgb, var(--panel) 82%, transparent);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      backdrop-filter: blur(16px) saturate(145%);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    select::picker(select) {
+      background: var(--panel);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 10px;
+    border-radius: 10px;
+    background: transparent;
+    font:
+      550 14px/1.35 system-ui,
+      sans-serif;
+    cursor: pointer;
+  }
+  select option:checked {
+    color: var(--focus);
+    background: color-mix(in srgb, var(--focus) 13%, transparent);
+  }
+  select option:is(:hover, :focus-visible) {
+    background: var(--soft);
+    outline-offset: -2px;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
+}
+.type::after,
+.symbol-options::after {
   content: "";
   grid-area: 1 / 2;
   justify-self: end;
   margin-inline-end: 0.85rem;
   width: 8px;
   height: 8px;
-  border: solid var(--muted);
+  border: solid var(--focus);
   border-width: 0 2px 2px 0;
   transform: translateY(-2px) rotate(45deg);
   pointer-events: none;

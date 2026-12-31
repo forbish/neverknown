@@ -443,20 +443,24 @@ test("strength tooltip opens on tap, dismisses on a second tap, and times out", 
   assert.equal(app.node("strength").dataset.open, "false");
 });
 
-test("PIN length is editable, regenerates immediately, and survives saving", () => {
-  const app = mount(null);
-  app.node("value-type").value = "pin";
-  app.act("value-type:change");
-  assert.equal(app.node("length-field").hidden, false);
-  assert.equal(app.node("length-number").value, 8);
-  app.node("length-number").valueAsNumber = 4;
-  app.act("length-number:change");
-  assert.equal(app.node("placeholder").textContent, "****");
-  assert.equal(app.count(), 3);
-  app.optIn();
-  assert.equal(mount(app.stored()).node("length-number").value, 4);
-});
-
+for (const [type, initial] of [
+  ["pin", 8],
+  ["hex", 32],
+]) {
+  test(`${type} length is editable, regenerates immediately, and survives saving`, () => {
+    const app = mount(null);
+    app.node("value-type").value = type;
+    app.act("value-type:change");
+    assert.equal(app.node("length-field").hidden, false);
+    assert.equal(app.node("length-number").value, initial);
+    app.node("length-number").valueAsNumber = 4;
+    app.act("length-number:change");
+    assert.equal(app.node("placeholder").textContent, "****");
+    assert.equal(app.count(), 3);
+    app.optIn();
+    assert.equal(mount(app.stored()).node("length-number").value, 4);
+  });
+}
 test("numeric input allows clearing and immediately generates for a valid replacement", () => {
   const app = mount(null);
   app.node("length-number").value = "";

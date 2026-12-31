@@ -7,6 +7,7 @@ export const defaults = Object.freeze({
   digits: true,
   symbols: "common",
   pinLength: 8,
+  hexLength: 32,
   tokenBytes: 32,
   revealed: false,
   type: "alphanumeric",
@@ -214,8 +215,11 @@ export function generationOptions(options) {
         : Math.ceil((byteLength * 4) / 3);
     return { ...preset, byteLength, length };
   }
-  if (options.type === "pin")
-    return { ...preset, length: options.pinLength ?? preset.length };
+  if (options.type === "pin" || options.type === "hex")
+    return {
+      ...preset,
+      length: options[options.type + "Length"] ?? preset.length,
+    };
   if (options.type !== "uuid") return preset ?? options;
 
   const uuidWrapper = normalizeUuidWrapper(options.uuidWrapper);

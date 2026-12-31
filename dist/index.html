@@ -13,12 +13,12 @@
     <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"
-      content="#d5d5e9"
+      content="#e7d5f5"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#161229"
+      content="#21122e"
       media="(prefers-color-scheme: dark)"
     />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -28,8 +28,8 @@
       name="description"
       content="A password generator that keeps your secrets, even from you."
     />
-    <title>NeverKnown — Blind Password Generator</title>
-    <link rel="icon" href="./icon.png" />
+    <title>NeverKnown</title>
+    <link rel="icon" type="image/png" sizes="180x180" href="./icon.png" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="stylesheet" href="./style.css" />
@@ -198,15 +198,15 @@
             <label for="value-type">Type</label>
             <select id="value-type">
               <option value="alphanumeric">Alphanumeric</option>
-              <option value="pin">PIN</option>
+              <option value="pin">Numeric</option>
               <option value="base64">Base64 secret</option>
               <option value="base64url">Base64url secret</option>
-              <option value="hex">Hex · 32 characters</option>
-              <option value="uuid">UUID / GUID · v4</option>
+              <option value="hex">Hexadecimal</option>
+              <option value="uuid">UUID / GUID</option>
             </select>
           </div>
           <div id="uuid-format" class="type" hidden>
-            <label for="uuid-wrapper">Wrap with</label>
+            <label for="uuid-wrapper">Wrapper</label>
             <select id="uuid-wrapper">
               <option value="">None</option>
               <option value="&lt;&gt;">Angle brackets &lt; &gt;</option>

@@ -36,7 +36,7 @@ const strength = byId("strength");
 const saveSettings = byId("save-settings");
 const characterSwitches = ["upper", "lower", "digits"];
 const savedSwitches = [...characterSwitches, "exclude", "revealed"];
-const savedLengths = ["length", "pinLength", "tokenBytes"];
+const savedLengths = ["length", "pinLength", "hexLength", "tokenBytes"];
 const savedFields = [
   ...savedSwitches,
   ...savedLengths,
@@ -49,8 +49,8 @@ const switches = [...characterSwitches, "exclude", "customEnabled"];
 const options = { ...defaults };
 const valueLabels = {
   alphanumeric: "Password",
-  pin: "PIN",
-  hex: "Hex value",
+  pin: "Numeric",
+  hex: "Hexadecimal",
   base64: "Base64 secret",
   base64url: "Base64url secret",
   uuid: "UUID / GUID",
@@ -210,7 +210,7 @@ function renderOptions() {
   uuidWrapper.value = options.uuidWrapper;
   byId("uuid-format").hidden = options.type !== "uuid";
   byId("modifiers").hidden = options.type !== "alphanumeric";
-  const editableLength = !["uuid", "hex"].includes(options.type);
+  const editableLength = options.type !== "uuid";
   byId("length-field").hidden = byId("length-control").hidden = !editableLength;
   slider.value = lengthToSlider(selectedLength());
   renderLength();
@@ -244,11 +244,11 @@ function renderStrength() {
 }
 
 function lengthKey() {
-  return options.type === "pin"
-    ? "pinLength"
-    : options.type === "base64" || options.type === "base64url"
-      ? "tokenBytes"
-      : "length";
+  if (options.type === "pin" || options.type === "hex")
+    return options.type + "Length";
+  return options.type === "base64" || options.type === "base64url"
+    ? "tokenBytes"
+    : "length";
 }
 
 function selectedLength() {

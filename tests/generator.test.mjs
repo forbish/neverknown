@@ -117,6 +117,22 @@ test("presets constrain length and alphabet independently of password preference
   }
 });
 
+test("hexadecimal lengths count characters, including odd lengths", async () => {
+  const { generate, generationOptions, defaults, estimatePasswordBits } =
+    await load();
+  for (const hexLength of [1, 7, 32768, 0, 1.5, 32769]) {
+    const settings = generationOptions({ ...defaults, type: "hex", hexLength });
+    if (![1, 7, 32768].includes(hexLength)) {
+      assert.throws(() => generate(settings));
+      continue;
+    }
+    const value = generate(settings);
+    assert.equal(value.length, hexLength);
+    assert.match(value, /^[0-9a-f]+$/);
+    assert.equal(estimatePasswordBits(settings), 4 * hexLength);
+  }
+});
+
 test("PINs support arbitrary digit counts without inheriting password restrictions", async () => {
   const { generate, generationOptions, defaults } = await load();
   for (const pinLength of [1, 4, 12, 32768]) {
