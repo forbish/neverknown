@@ -14,9 +14,9 @@ Edit the frontend directly in `dist/`; there is no frontend build step. The Go c
 
 ## Glass styling
 
-[GlassKitPreset](glasskit-preset.json) includes GlassKit and both licences. Download the pinned tarball and verify its SHA-256 before extracting `package/dist/glasskit-preset.css` to `dist/glasskit-preset.css`. Keep application styles in `style.css`.
+CI checks the [GlassKitPreset archive pin](glasskit-preset.json), both licences and the self-hosted stylesheet with the [pinned verifier](.github/glasskit-verifier.json).
 
-When upgrading, update the URL and both hashes together. Run `npm run check` and compare both themes at desktop and phone widths. Revert the pin and stylesheet together to roll back.
+If the CSS changes, leave the bot branch alone. Start a separate PR from clean `main`. Verify the SHA-256 of `scripts/update-subscriber.mjs` from the pinned GlassKitPreset revision, then run `node /path/to/update-subscriber.mjs write . X.Y.Z` and `npm run check`. Compare both themes at desktop and phone widths. Commit or revert the pin and stylesheet together. Keep application styles in `dist/style.css`.
 
 ## Pull requests and dependencies
 
