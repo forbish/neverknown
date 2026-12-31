@@ -14,7 +14,9 @@ Edit the frontend directly in `dist/`; there is no frontend build step. The Go c
 
 ## Glass styling
 
-[GlassKitPreset](https://github.com/forbish/GlassKitPreset/tree/70c48ea3dedf4180e8e66517d3daa21529844f49) includes GlassKit and both licences. Run `node scripts/build.mjs <GlassKit checkout>` in that preset revision and copy only `dist/glasskit-preset.css` into `dist/`. Keep application styles in `style.css`. Check both themes at desktop and phone widths before updating the pin.
+[GlassKitPreset](glasskit-preset.json) includes GlassKit and both licences. Download the pinned tarball and verify its SHA-256 before extracting `package/dist/glasskit-preset.css` to `dist/glasskit-preset.css`. Keep application styles in `style.css`.
+
+When upgrading, update the URL and both hashes together. Run `npm run check` and compare both themes at desktop and phone widths. Revert the pin and stylesheet together to roll back.
 
 ## Pull requests and dependencies
 

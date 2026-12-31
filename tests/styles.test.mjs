@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import pin from "../glasskit-preset.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -13,4 +15,11 @@ test("all referenced theme properties have a declaration", async () => {
   for (const [, name] of css.matchAll(/var\((--[\w-]+)\b/g)) {
     assert.ok(names.has(name), "Missing CSS property " + name);
   }
+});
+
+test("vendored GlassKitPreset matches the verified release stylesheet", async () => {
+  const css = await readFile(
+    new URL("../dist/glasskit-preset.css", import.meta.url),
+  );
+  assert.equal(createHash("sha256").update(css).digest("hex"), pin.cssSha256);
 });
