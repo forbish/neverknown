@@ -7,7 +7,7 @@
     sans-serif;
   --bg: #e7d5f5;
   --panel: #eeedf8;
-  --glass: rgb(250 247 255 / 0.17);
+  --glasskit-preset-tint: rgb(250 247 255 / 0.17);
   --edge: rgb(255 255 255 / 0.82);
   --reflection: rgb(255 255 255 / 0.25);
   --panel-shadow: rgb(55 44 93 / 0.22);
@@ -39,7 +39,7 @@
   color-scheme: dark;
   --bg: #21122e;
   --panel: #261d3c;
-  --glass: rgb(24 17 43 / 0.18);
+  --glasskit-preset-tint: rgb(24 17 43 / 0.18);
   --edge: rgb(224 210 255 / 0.3);
   --reflection: rgb(229 218 255 / 0.15);
   --panel-shadow: rgb(5 3 18 / 0.52);
@@ -160,7 +160,6 @@ button.background-mode:focus-visible {
   /* The wallpaper already supplies the dark theme's contrast. */
   --glasskit-preset-base-brightness: 1;
   --glasskit-preset-contrast: 1;
-  background-color: var(--glass);
   border: 1px solid var(--edge);
   border-radius: 24px;
   overflow: visible;
@@ -441,16 +440,33 @@ input[role="switch"]:checked::before {
 .save-settings .row {
   border-top: 0;
 }
-footer {
-  text-align: center;
-  margin-top: auto;
-  padding: 0.25rem 1rem max(0.9rem, env(safe-area-inset-bottom));
-  font-size: 0.875rem;
-  color: var(--chrome-ink);
-  text-shadow: 0 1px 8px var(--chrome-shadow);
+.signature,
+.signature a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
-#app-version {
+.signature {
+  margin: auto auto max(0.9rem, env(safe-area-inset-bottom));
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--chrome-ink);
   font-variant-numeric: tabular-nums;
+}
+.signature a {
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.signature a:hover {
+  text-decoration: underline;
+}
+.signature svg {
+  width: 1.25rem;
+  fill: currentColor;
 }
 @media (forced-colors: active) {
   body::before {
