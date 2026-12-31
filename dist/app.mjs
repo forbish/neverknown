@@ -156,7 +156,7 @@ function renderBackground() {
     mode === "dark"
       ? "Dark background. Switch to light."
       : "Light background. Switch to dark.";
-  document.documentElement.dataset.background = mode;
+  document.documentElement.dataset.theme = mode;
   labelIcon(
     backgroundButton,
     label,

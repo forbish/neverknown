@@ -12,6 +12,10 @@ docker build --tag neverknown .
 
 Edit the frontend directly in `dist/`; there is no frontend build step. The Go container server is in `docker/`. Follow [.editorconfig](.editorconfig), format Go with `gofmt`, and use the checks configured in [.trunk/trunk.yaml](.trunk/trunk.yaml).
 
+## Glass styling
+
+[GlassKitPreset](https://github.com/forbish/GlassKitPreset/tree/70c48ea3dedf4180e8e66517d3daa21529844f49) includes GlassKit and both licences. Run `node scripts/build.mjs <GlassKit checkout>` in that preset revision and copy only `dist/glasskit-preset.css` into `dist/`. Keep application styles in `style.css`. Check both themes at desktop and phone widths before updating the pin.
+
 ## Pull requests and dependencies
 
 Merge through an up-to-date PR with passing `verify` and CodeQL checks and resolved review discussions. CI runs application tests and builds and smoke-tests Linux/amd64 and Linux/arm64 images.

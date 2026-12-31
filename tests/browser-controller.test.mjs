@@ -330,10 +330,10 @@ test("background starts from the OS preference and toggles directly between ligh
     undefined,
     true,
   );
-  assert.equal(app.root.dataset.background, "dark");
+  assert.equal(app.root.dataset.theme, "dark");
   app.media.matches = false;
   app.act("media:change");
-  assert.equal(app.root.dataset.background, "light");
+  assert.equal(app.root.dataset.theme, "light");
   app.act("background-mode:click");
   assert.equal(
     app.node("background-mode")["aria-label"],
@@ -342,9 +342,9 @@ test("background starts from the OS preference and toggles directly between ligh
   assert.equal(app.stored(), null);
   app.optIn();
   const restored = mount(app.stored(), undefined);
-  assert.equal(restored.root.dataset.background, "dark");
+  assert.equal(restored.root.dataset.theme, "dark");
   restored.act("background-mode:click");
-  assert.equal(restored.root.dataset.background, "light");
+  assert.equal(restored.root.dataset.theme, "light");
   assert.ok(!restored.containsSecret());
 });
 

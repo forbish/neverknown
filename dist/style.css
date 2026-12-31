@@ -7,7 +7,6 @@
     sans-serif;
   --bg: #e7d5f5;
   --panel: #eeedf8;
-  --panel-blur: 20px;
   --glass: rgb(250 247 255 / 0.17);
   --edge: rgb(255 255 255 / 0.82);
   --reflection: rgb(255 255 255 / 0.25);
@@ -36,7 +35,7 @@
   --background-image: var(--light-background);
   --scrim: linear-gradient(180deg, #eee9fb1c, #edf0fa00 65%, #e1dbf136);
 }
-:root[data-background="dark"] {
+:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #21122e;
   --panel: #261d3c;
@@ -62,11 +61,6 @@
   --chrome-shadow: rgb(12 6 26 / 0.8);
   --background-image: var(--dark-background);
   --scrim: linear-gradient(180deg, #10091d80, #10091d00 65%, #10091d40);
-}
-@media (max-width: 650px) {
-  :root {
-    --panel-blur: 10px;
-  }
 }
 @media (max-width: 650px) and (orientation: portrait) {
   :root {
@@ -149,32 +143,40 @@ button.background-mode:focus-visible {
 .background-mode svg {
   display: none;
 }
-:root:not([data-background]) .background-light,
-:root[data-background="light"] .background-light,
-:root[data-background="dark"] .background-dark {
+:root:not([data-theme]) .background-light,
+:root[data-theme="light"] .background-light,
+:root[data-theme="dark"] .background-dark {
   display: block;
 }
 .panel {
+  --gl-shadow-card: 0 14px 40px var(--panel-shadow);
+  --gl-inset-strong: inset 0 1px 0 var(--reflection);
+  --gl-gloss-card: linear-gradient(
+    90deg,
+    transparent,
+    var(--edge) 35%,
+    transparent
+  );
+  /* The wallpaper already supplies the dark theme's contrast. */
+  --glasskit-preset-base-brightness: 1;
+  --glasskit-preset-contrast: 1;
+  background-color: var(--glass);
   border: 1px solid var(--edge);
   border-radius: 24px;
-  background: var(--panel);
-  box-shadow:
-    0 14px 40px var(--panel-shadow),
-    inset 0 1px 0 var(--reflection);
+  overflow: visible;
 }
-@supports (
-  (-webkit-backdrop-filter: blur(20px)) or (backdrop-filter: blur(20px))
-) {
+@supports (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px)) {
   button.background-mode {
     background: var(--soft);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
   }
+}
+@supports not (
+  (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
+) {
   .panel {
-    background:
-      linear-gradient(145deg, var(--reflection), transparent 58%), var(--glass);
-    -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(145%);
-    backdrop-filter: blur(var(--panel-blur)) saturate(145%);
+    background: var(--panel);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -183,6 +185,11 @@ button.background-mode:focus-visible {
     background: var(--panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .panel::before {
+    display: none;
   }
 }
 .output {
