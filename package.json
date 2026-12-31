@@ -1,6 +1,6 @@
 {
   "name": "neverknown",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
   "description": "A password generator that keeps your secrets, even from you.",
   "engines": {

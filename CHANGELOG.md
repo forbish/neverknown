@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.5.0]
+
+- Choose a hexadecimal length and save it independently of other settings.
+- Switch between standard and URL-safe Base64 without changing the byte count. Existing Base64url preferences carry over.
+- Find PINs under Numeric and choose a wrapper for UUID / GUID values.
+- Updated the glass panels, dropdowns and purple controls in both themes, with opaque fallbacks for reduced transparency.
+
 ## [1.4.1]
 
 - Added an iridescent lock icon with a glass background that follows the selected theme.
