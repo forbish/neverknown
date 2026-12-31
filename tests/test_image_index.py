@@ -186,14 +186,17 @@ class ImageArchiveTests(unittest.TestCase):
                 member = tarfile.TarInfo(name)
                 member.size = len(data)
                 archive.addfile(member, io.BytesIO(data))
+        return reference["digest"]
 
     def test_saved_images_require_bound_provenance_on_both_architectures(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "image.tar.gz"
             for architecture in ("amd64", "arm64"):
                 with self.subTest(architecture=architecture):
-                    self.make_archive(path, architecture=architecture)
-                    VERIFIER.verify_archive(path, architecture)
+                    digest = self.make_archive(path, architecture=architecture)
+                    VERIFIER.verify_archive(path, architecture, digest)
+                    with self.assertRaisesRegex(ValueError, "push receipt"):
+                        VERIFIER.verify_archive(path, architecture, AMD_RECEIPT)
 
     def test_saved_images_reject_missing_or_corrupt_evidence(self):
         cases = [
