@@ -35,8 +35,8 @@ const status = byId("status");
 const strength = byId("strength");
 const saveSettings = byId("save-settings");
 const characterSwitches = ["upper", "lower", "digits"];
-const savedSwitches = [...characterSwitches, "exclude", "revealed"];
-const savedLengths = ["length", "pinLength", "tokenBytes"];
+const savedSwitches = [...characterSwitches, "exclude", "urlSafe", "revealed"];
+const savedLengths = ["length", "pinLength", "hexLength", "tokenBytes"];
 const savedFields = [
   ...savedSwitches,
   ...savedLengths,
@@ -45,14 +45,13 @@ const savedFields = [
   "uuidWrapper",
   "symbols",
 ];
-const switches = [...characterSwitches, "exclude", "customEnabled"];
+const switches = [...characterSwitches, "exclude", "urlSafe", "customEnabled"];
 const options = { ...defaults };
 const valueLabels = {
   alphanumeric: "Password",
-  pin: "PIN",
-  hex: "Hex value",
-  base64: "Base64 secret",
-  base64url: "Base64url secret",
+  pin: "Numeric",
+  hex: "Hexadecimal",
+  base64: "Base64",
   uuid: "UUID / GUID",
 };
 
@@ -79,6 +78,10 @@ try {
   options.symbols = normalizeSymbols(stored?.symbols);
   for (const key of savedSwitches) {
     if (typeof stored?.[key] === "boolean") options[key] = stored[key] === true;
+  }
+  if (stored?.type === "base64url") {
+    options.type = "base64";
+    options.urlSafe = true;
   }
   for (const key of savedLengths) {
     if (
@@ -153,7 +156,7 @@ function renderBackground() {
     mode === "dark"
       ? "Dark background. Switch to light."
       : "Light background. Switch to dark.";
-  document.documentElement.dataset.background = mode;
+  document.documentElement.dataset.theme = mode;
   labelIcon(
     backgroundButton,
     label,
@@ -208,9 +211,10 @@ function regenerate() {
 function renderOptions() {
   type.value = options.type;
   uuidWrapper.value = options.uuidWrapper;
+  byId("base64-format").hidden = options.type !== "base64";
   byId("uuid-format").hidden = options.type !== "uuid";
   byId("modifiers").hidden = options.type !== "alphanumeric";
-  const editableLength = !["uuid", "hex"].includes(options.type);
+  const editableLength = options.type !== "uuid";
   byId("length-field").hidden = byId("length-control").hidden = !editableLength;
   slider.value = lengthToSlider(selectedLength());
   renderLength();
@@ -244,11 +248,9 @@ function renderStrength() {
 }
 
 function lengthKey() {
-  return options.type === "pin"
-    ? "pinLength"
-    : options.type === "base64" || options.type === "base64url"
-      ? "tokenBytes"
-      : "length";
+  if (options.type === "pin" || options.type === "hex")
+    return options.type + "Length";
+  return options.type === "base64" ? "tokenBytes" : "length";
 }
 
 function selectedLength() {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-glasskit-preset>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -13,12 +13,12 @@
     <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"
-      content="#d5d5e9"
+      content="#e7d5f5"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#161229"
+      content="#21122e"
       media="(prefers-color-scheme: dark)"
     />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -28,10 +28,11 @@
       name="description"
       content="A password generator that keeps your secrets, even from you."
     />
-    <title>NeverKnown — Blind Password Generator</title>
-    <link rel="icon" href="./icon.png" />
+    <title>NeverKnown</title>
+    <link rel="icon" type="image/png" sizes="180x180" href="./icon.png" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./glasskit-preset.css" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.mjs"></script>
   </head>
@@ -77,7 +78,13 @@
             />
           </svg>
         </button>
-        <img class="panel" src="./icon.png" width="56" height="56" alt="" />
+        <img
+          class="glass-card--glow panel"
+          src="./icon.png"
+          width="56"
+          height="56"
+          alt=""
+        />
         <h1>NeverKnown</h1>
         <p>
           You weren't going to remember it anyway. Generate a long, random
@@ -86,7 +93,10 @@
         </p>
       </header>
 
-      <section class="panel output" aria-labelledby="password-heading">
+      <section
+        class="glass-card--glow panel output"
+        aria-labelledby="password-heading"
+      >
         <h2 id="password-heading" class="panel-heading">Password</h2>
         <div class="value-controls">
           <div class="value-row">
@@ -175,7 +185,10 @@
         <p id="status" role="status" aria-atomic="true"></p>
       </section>
 
-      <section class="panel settings" aria-labelledby="settings-heading">
+      <section
+        class="glass-card--glow panel settings"
+        aria-labelledby="settings-heading"
+      >
         <div class="settings-heading">
           <h2 id="settings-heading" class="panel-heading">Settings</h2>
           <div class="strength-summary">
@@ -198,15 +211,14 @@
             <label for="value-type">Type</label>
             <select id="value-type">
               <option value="alphanumeric">Alphanumeric</option>
-              <option value="pin">PIN</option>
-              <option value="base64">Base64 secret</option>
-              <option value="base64url">Base64url secret</option>
-              <option value="hex">Hex · 32 characters</option>
-              <option value="uuid">UUID / GUID · v4</option>
+              <option value="pin">Numeric</option>
+              <option value="hex">Hexadecimal</option>
+              <option value="base64">Base64</option>
+              <option value="uuid">UUID / GUID</option>
             </select>
           </div>
           <div id="uuid-format" class="type" hidden>
-            <label for="uuid-wrapper">Wrap with</label>
+            <label for="uuid-wrapper">Wrapper</label>
             <select id="uuid-wrapper">
               <option value="">None</option>
               <option value="&lt;&gt;">Angle brackets &lt; &gt;</option>
@@ -236,6 +248,23 @@
             value="500"
             aria-valuetext="32 characters"
           />
+        </div>
+        <div id="base64-format" hidden>
+          <label class="row">
+            <span class="row-copy"
+              ><span id="url-label">URL-safe</span>
+              <small id="url-help"
+                >Uses - and _ instead of + and /, without padding.</small
+              ></span
+            >
+            <input
+              id="urlSafe"
+              type="checkbox"
+              role="switch"
+              aria-labelledby="url-label"
+              aria-describedby="url-help"
+            />
+          </label>
         </div>
         <div id="modifiers">
           <div class="classes">
@@ -319,7 +348,7 @@
       </section>
     </main>
     <footer>
-      <span id="app-version">v1.4.1</span>
+      <span id="app-version">v1.5.0</span>
     </footer>
   </body>
 </html>
