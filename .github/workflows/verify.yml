@@ -39,6 +39,32 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify GlassKitPreset against its immutable release
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || (github.ref == 'refs/heads/main' && github.ref_protected && !inputs.release_tag)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+        run: |
+          # Use the protected base's verifier before running any application code.
+          dir="$(mktemp -d)"
+          # Only the adoption PR predates the verifier pin.
+          if [[ "$BASE" == d502b80b0ee4505054577732a2d2f2d1c62e98d7 ]]; then
+            git show HEAD:.github/glasskit-verifier.json > "$dir/pin.json"
+            echo "957a027064b25de71a1e8ae0c7cf38e9662e34262a40a85aae3f00620b5af0b3  $dir/pin.json" | sha256sum --check
+          else
+            git show "$BASE:.github/glasskit-verifier.json" > "$dir/pin.json"
+          fi
+          revision="$(jq -er '.revision | select(test("^[0-9a-f]{40}$"))' "$dir/pin.json")"
+          digest="$(jq -er '.sha256 | select(test("^[0-9a-f]{64}$"))' "$dir/pin.json")"
+          curl --fail --silent --show-error --retry 3 \
+            "https://raw.githubusercontent.com/forbish/GlassKitPreset/$revision/scripts/update-subscriber.mjs" \
+            -o "$dir/update-subscriber.mjs"
+          echo "$digest  $dir/update-subscriber.mjs" | sha256sum --check
+          node "$dir/update-subscriber.mjs" check "$GITHUB_WORKSPACE" > "$dir/verified.json"
+          jq -es 'length == 2 and .[0] == .[1]' "$dir/verified.json" glasskit-preset.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
           node-version-file: .node-version
       - name: Validate release metadata
         id: version
