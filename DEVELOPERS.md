@@ -14,9 +14,9 @@ Edit the frontend directly in `dist/`; there is no frontend build step. The Go c
 
 ## Glass styling
 
-CI checks the [GlassKitPreset archive pin](glasskit-preset.json), both licences and the self-hosted stylesheet with the [pinned verifier](.github/glasskit-verifier.json).
+The static site loads GlassKitPreset from jsDelivr. Keep the stylesheet link immediately after the content security policy in [index.html](dist/index.html). Renovate updates both URLs and the integrity hash together.
 
-If the CSS changes, leave the bot branch alone. Start a separate PR from clean `main`. Verify the SHA-256 of `scripts/update-subscriber.mjs` from the pinned GlassKitPreset revision, then run `node /path/to/update-subscriber.mjs write . X.Y.Z` and `npm run check`. Compare both themes at desktop and phone widths. Commit or revert the pin and stylesheet together. Keep application styles in `dist/style.css`.
+CI derives the expected URL and integrity hash independently from the immutable GitHub release. Chromium checks that the browser accepts the stylesheet and exercises the controls in both themes at desktop and phone widths. The Docker build verifies and bundles the same CSS for offline use.
 
 ## Pull requests and dependencies
 

@@ -25,6 +25,9 @@ def docker_inputs(text):
     return text, inputs
 
 
+DEV_TOOL_SETS = ({"prettier"}, {"prettier", "playwright-core"})
+
+
 def tooling_manifest(name, text):
     data = json.loads(text)
     if not isinstance(data, dict):
@@ -34,18 +37,19 @@ def tooling_manifest(name, text):
         if not isinstance(packages, dict):
             raise ValueError("Invalid lockfile")
         root = packages.pop("")
-        if set(packages) != {"node_modules/prettier"}:
-            raise ValueError("Review changed lockfile scope")
-        entry = packages["node_modules/prettier"]
-        if not isinstance(entry, dict) or entry.get("dev") is not True:
+        if any(not isinstance(entry, dict) or entry.get("dev") is not True for entry in packages.values()):
             raise ValueError("Review non-development packages")
         data["root"] = root
     else:
         root = data
     if not isinstance(root, dict) or not isinstance(root.get("devDependencies"), dict):
         raise ValueError("Missing development tools")
-    if set(root.pop("devDependencies")) != {"prettier"}:
+    tools = set(root["devDependencies"])
+    if tools not in DEV_TOOL_SETS:
         raise ValueError("Review changed tooling scope")
+    if name == "package-lock.json" and set(packages) != {"node_modules/" + tool for tool in tools}:
+        raise ValueError("Review changed lockfile scope")
+    root["devDependencies"] = sorted(tools)
     return data
 
 
