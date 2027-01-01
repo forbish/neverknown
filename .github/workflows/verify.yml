@@ -39,22 +39,30 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .node-version
+          node-version: 24
           package-manager-cache: false
       - name: Verify GlassKitPreset against its immutable release
         id: preset
         if: ${{ !inputs.release_tag || hashFiles('.github/scripts/check-glasskit.mjs') != '' }}
         env:
-          REVISION: f9910196545024ccea7a7bf0dc443bd9a8e88831
-          DIGEST: ef6272243d59d6432983f17f6bf7d837ee41ccd9022136d8cfa7a8a9a9ecc8d4
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
         run: |
-          checker="$RUNNER_TEMP/update-subscriber.mjs"
+          # Use the protected base's verifier before running any application code.
+          dir="$(mktemp -d)"
+          git show "$BASE:.github/glasskit-verifier.json" > "$dir/pin.json"
+          git show "$BASE:.github/scripts/verify-preset-link.mjs" > "$dir/verify-preset-link.mjs"
+          revision="$(jq -er '.revision | select(test("^[0-9a-f]{40}$"))' "$dir/pin.json")"
+          digest="$(jq -er '.sha256 | select(test("^[0-9a-f]{64}$"))' "$dir/pin.json")"
           curl --fail --silent --show-error --retry 3 \
-            "https://raw.githubusercontent.com/forbish/GlassKitPreset/$REVISION/scripts/update-subscriber.mjs" \
-            -o "$checker"
-          echo "$DIGEST  $checker" | sha256sum --check
-          version="$(sed -nE 's|.*href="[^"]+/GlassKitPreset@v([0-9.]+)/dist/glasskit-preset[.]css".*|\1|p' dist/index.html)"
-          node "$checker" release "$version" > "$RUNNER_TEMP/preset.json"
+            "https://raw.githubusercontent.com/forbish/GlassKitPreset/$revision/scripts/update-subscriber.mjs" \
+            -o "$dir/update-subscriber.mjs"
+          echo "$digest  $dir/update-subscriber.mjs" | sha256sum --check
+          [[ "$(git ls-tree HEAD -- dist/index.html)" == '100644 blob '* ]]
+          git show HEAD:dist/index.html | node "$dir/verify-preset-link.mjs" "$dir/update-subscriber.mjs" > "$RUNNER_TEMP/preset.json"
+          test -s "$RUNNER_TEMP/preset.json"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
       - name: Validate release metadata
         id: version
         env:

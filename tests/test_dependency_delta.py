@@ -51,6 +51,24 @@ class DependencyDeltaTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(files)
 
+    def test_historical_prettier_only_updates(self):
+        files = {}
+        for path in ("package.json", "package-lock.json"):
+            data = json.loads((ROOT / path).read_text())
+            root = data
+            if "packages" in data:
+                root = data["packages"][""]
+                del data["packages"]["node_modules/playwright-core"]
+            del root["devDependencies"]["playwright-core"]
+            version = root["devDependencies"]["prettier"]
+            text = json.dumps(data)
+            files[path] = (text, text.replace(version, version + "-fixture"))
+        self.assertEqual(compare(files), [])
+        lock = json.loads(files["package-lock.json"][1])
+        lock["packages"]["node_modules/playwright-core"] = {"dev": True}
+        with self.assertRaises(ValueError):
+            reader.tooling_manifest("package-lock.json", json.dumps(lock))
+
     def test_unknown_and_product_inputs_hold(self):
         for path in ("dist/app.mjs", "docker/go.mod", ".github/workflows/verify.yml", ".dockerignore"):
             with self.subTest(path=path), self.assertRaises(ValueError):
