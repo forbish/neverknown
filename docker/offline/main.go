@@ -6,6 +6,7 @@ import (
 	"crypto/sha512"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -27,14 +28,20 @@ func bundle(html []byte, get func(string) (*http.Response, error)) ([]byte, []by
 		return nil, nil, err
 	}
 	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return nil, nil, fmt.Errorf("GlassKitPreset download returned HTTP %d", response.StatusCode)
+	}
 	const limit = 4 << 20
 	css, err := io.ReadAll(io.LimitReader(response.Body, limit+1))
 	if err != nil {
 		return nil, nil, err
 	}
+	if len(css) > limit {
+		return nil, nil, fmt.Errorf("GlassKitPreset stylesheet exceeds %d bytes", limit)
+	}
 	sum := sha512.Sum384(css)
-	if response.StatusCode != http.StatusOK || len(css) > limit || base64.StdEncoding.EncodeToString(sum[:]) != string(match[2]) {
-		return nil, nil, errors.New("could not verify GlassKitPreset stylesheet")
+	if base64.StdEncoding.EncodeToString(sum[:]) != string(match[2]) {
+		return nil, nil, errors.New("GlassKitPreset stylesheet integrity mismatch")
 	}
 	html = bytes.Replace(html, match[0], []byte(`<link rel="stylesheet" href="./glasskit-preset.css" />`), 1)
 	return bytes.Replace(html, []byte(" "+string(match[1])), nil, 1), css, nil
