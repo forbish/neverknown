@@ -5,5 +5,7 @@
 !docker/go.mod
 !docker/main.go
 !docker/main_test.go
+!docker/offline/
+!docker/offline/*.go
 !dist/
 !dist/**

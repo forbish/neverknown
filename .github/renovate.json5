@@ -7,17 +7,25 @@
   ],
   automerge: false,
   platformAutomerge: true,
+  customDatasources: {
+    "glasskit-preset": {
+      defaultRegistryUrlTemplate: "https://raw.githubusercontent.com/forbish/GlassKitPreset/main/cdn.json",
+      format: "json",
+      transformTemplates: [
+        "$count($distinct(releases.version)) = $count(releases) and $count(releases[$contains(digest, /^sha384-[A-Za-z0-9+\\/]{64}$/)]) = $count(releases) ? $ : null",
+      ],
+    },
+  },
   customManagers: [
     {
       customType: "regex",
-      managerFilePatterns: ["/^glasskit-preset\\.json$/"],
+      managerFilePatterns: ["/^dist\\/index\\.html$/"],
       matchStrings: [
-        '"url"\\s*:\\s*"https://github\\.com/forbish/GlassKitPreset/releases/download/(?<currentValue>v(?:0|[1-9][0-9]*)(?:\\.(?:0|[1-9][0-9]*)){2})/forbish-glasskit-preset-(?:0|[1-9][0-9]*)(?:\\.(?:0|[1-9][0-9]*)){2}\\.tgz"\\s*,\\s*"sha256"\\s*:\\s*"(?<currentDigest>[a-f0-9]{64})"',
+        'style-src \'self\' https://cdn\\.jsdelivr\\.net/gh/forbish/GlassKitPreset@v[0-9]+\\.[0-9]+\\.[0-9]+/dist/glasskit-preset\\.css;?"\\s*/?>\\s*<link\\s+rel="stylesheet"\\s+href="https://cdn\\.jsdelivr\\.net/gh/forbish/GlassKitPreset@(?<currentValue>v[1-9][0-9]*(?:\\.(?:0|[1-9][0-9]*)){2})/dist/glasskit-preset\\.css"\\s+integrity="(?<currentDigest>sha384-[A-Za-z0-9+/]{64})"',
       ],
       depNameTemplate: "forbish/GlassKitPreset",
-      datasourceTemplate: "github-release-attachments",
+      datasourceTemplate: "custom.glasskit-preset",
       versioningTemplate: "semver",
-      autoReplaceStringTemplate: '"url": "https://github.com/forbish/GlassKitPreset/releases/download/{{{newValue}}}/forbish-glasskit-preset-{{{replace \'^v\' \'\' newValue}}}.tgz",\n  "sha256": "{{{newDigest}}}"',
     },
   ],
   packageRules: [
@@ -28,16 +36,18 @@
     {
       matchManagers: ["custom.regex"],
       matchPackageNames: ["forbish/GlassKitPreset"],
-      matchFileNames: ["glasskit-preset.json"],
-      allowedVersions: "/^v(?:0|[1-9][0-9]*)(?:\\.(?:0|[1-9][0-9]*)){2}$/",
+      matchFileNames: ["dist/index.html"],
+      allowedVersions: "/^v[1-9][0-9]*(?:\\.(?:0|[1-9][0-9]*)){2}$/",
       automerge: false,
       ignoreTests: false,
       groupName: null,
+      autoReplaceGlobalMatch: true,
+      separateMajorMinor: true,
     },
     {
       matchManagers: ["custom.regex"],
       matchPackageNames: ["forbish/GlassKitPreset"],
-      matchFileNames: ["glasskit-preset.json"],
+      matchFileNames: ["dist/index.html"],
       matchUpdateTypes: ["minor", "patch"],
       automerge: true,
       automergeType: "pr",
