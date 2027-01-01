@@ -13,6 +13,10 @@ test("the protected check binds both stylesheet URLs and SRI to the release", ()
     return { href, integrity };
   };
   assert.deepEqual(verifyLink(html, release), { href, integrity });
+  assert.deepEqual(
+    verifyLink(html.replace(href, href + "; script-src 'self'"), release),
+    { href, integrity },
+  );
   for (const invalid of [
     html.replace("1.2.3", "1.2.4"),
     html.replace("'self'", "'self' *"),

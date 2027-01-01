@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 // Read only the proposed HTML. The caller supplies both programs from trusted pins.
 export function verifyLink(html, release) {
-  const urls = html.match(/https:\/\/cdn\.jsdelivr\.net[^"]+/g);
+  const urls = html.match(/https:\/\/cdn\.jsdelivr\.net[^\s;"]+/g);
   assert.equal(urls?.length, 2, "Expected one CSP source and one CDN link");
   const [source, href] = urls;
   assert.equal(source, href);
