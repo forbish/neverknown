@@ -7,7 +7,7 @@
     sans-serif;
   --bg: #e7d5f5;
   --panel: #eeedf8;
-  --glasskit-preset-tint: rgb(250 247 255 / 0.17);
+  --glasskit-preset-tint: rgb(224 195 255 / 0.17);
   --edge: rgb(255 255 255 / 0.82);
   --reflection: rgb(255 255 255 / 0.25);
   --panel-shadow: rgb(55 44 93 / 0.22);
@@ -15,7 +15,8 @@
   --muted: #403858;
   --line: rgb(50 37 86 / 0.24);
   --soft: rgb(255 255 255 / 0.41);
-  --accent: linear-gradient(150deg, var(--active), var(--thumb));
+  --action-tint: var(--active);
+  --accent: linear-gradient(150deg, var(--action-tint), var(--thumb));
   --accent-ink: #ffffff;
   --active: #833db4;
   --focus: #61258c;
@@ -39,7 +40,7 @@
   color-scheme: dark;
   --bg: #21122e;
   --panel: #261d3c;
-  --glasskit-preset-tint: rgb(24 17 43 / 0.18);
+  --glasskit-preset-tint: rgb(54 22 79 / 0.18);
   --edge: rgb(224 210 255 / 0.3);
   --reflection: rgb(229 218 255 / 0.15);
   --panel-shadow: rgb(5 3 18 / 0.52);
@@ -47,7 +48,8 @@
   --muted: #dfd5f1;
   --line: rgb(225 211 255 / 0.22);
   --soft: rgb(241 231 255 / 0.1);
-  --accent: linear-gradient(150deg, #694184, #442454);
+  --action-tint: #694184;
+  --accent: linear-gradient(150deg, var(--action-tint), #442454);
   --accent-ink: #fbf4ff;
   --active: #8b45bf;
   --focus: #e2bafa;
@@ -242,9 +244,19 @@ button {
   cursor: pointer;
 }
 button.primary {
-  background: var(--accent);
+  --glasskit-preset-tint: var(--action-tint);
+  background: var(--accent) var(--glasskit-preset-tint);
   border-color: var(--edge);
   color: var(--accent-ink);
+}
+#copy {
+  --glasskit-preset-tint: color-mix(in srgb, var(--active) 18%, var(--soft));
+  background-color: var(--glasskit-preset-tint);
+}
+@media (prefers-reduced-transparency: reduce) {
+  #copy {
+    background-color: var(--panel);
+  }
 }
 button:disabled {
   opacity: 0.5;
@@ -460,15 +472,14 @@ input[role="switch"]:checked::before {
 .save-settings .row {
   border-top: 0;
 }
-.signature,
 .signature a {
+  padding-inline: 1rem;
   display: flex;
   align-items: center;
   gap: 0.4rem;
 }
 .signature {
   margin: auto auto max(0.9rem, env(safe-area-inset-bottom));
-  padding: 0 1rem;
   border-radius: 999px;
   font-size: 0.9rem;
   color: var(--chrome-ink);
@@ -480,6 +491,9 @@ input[role="switch"]:checked::before {
   font-weight: 600;
   text-decoration: none;
   border-radius: 999px;
+}
+.signature span {
+  font-weight: normal;
 }
 .signature a:hover {
   text-decoration: underline;
@@ -576,8 +590,17 @@ button.icon-button {
   gap: 0.35rem 0.75rem;
 }
 select {
-  grid-area: 1 / 2;
   appearance: none;
+}
+select.glass-select {
+  --gl-color-primary: var(--focus);
+  --gl-color-text: var(--text);
+  --gl-color-bg-mid: var(--panel);
+  --gl-select-chevron: none;
+  height: auto;
+  width: auto;
+  box-shadow: none;
+  grid-area: 1 / 2;
   min-width: 0;
   min-height: 44px;
   padding: 0.4rem 2rem 0.4rem 0.7rem;
@@ -607,80 +630,11 @@ select option {
   position: absolute;
   inset-inline-end: 1rem;
 }
-select:is(:hover, :open) {
+select.glass-select:is(:hover, :open) {
   border-color: var(--focus);
 }
 :is(.type, .symbol-options):has(select:open)::after {
   transform: translateY(2px) rotate(225deg);
-}
-@supports (appearance: base-select) and selector(select::picker(select)) {
-  select,
-  select::picker(select) {
-    appearance: base-select;
-  }
-  select::picker-icon {
-    display: none;
-  }
-  select::picker(select) {
-    margin-block: 6px;
-    min-width: min(240px, 90vw);
-    max-width: 90vw;
-    max-height: min(420px, 55dvh);
-    overflow-y: auto;
-    scrollbar-width: thin;
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--edge);
-    border-radius: 15px;
-    padding: 5px;
-    box-shadow:
-      0 12px 30px var(--panel-shadow),
-      inset 0 1px var(--reflection),
-      0 0 0 100vmax rgb(20 12 40 / 0.16);
-
-    font: inherit;
-  }
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    select::picker(select) {
-      background:
-        linear-gradient(155deg, var(--reflection), transparent 55%),
-        color-mix(in srgb, var(--panel) 38%, transparent);
-      -webkit-backdrop-filter: blur(8px) saturate(150%);
-      backdrop-filter: blur(8px) saturate(150%);
-    }
-  }
-  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    select::picker(select) {
-      background: var(--panel);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      box-shadow: none;
-    }
-  }
-  select option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 10px;
-    border-radius: 10px;
-    background: transparent;
-    font:
-      550 14px/1.35 system-ui,
-      sans-serif;
-    cursor: pointer;
-  }
-  select option:checked {
-    color: var(--focus);
-    background: color-mix(in srgb, var(--focus) 13%, transparent);
-  }
-  select option:is(:hover, :focus-visible) {
-    background: var(--soft);
-    outline-offset: -2px;
-  }
-  select option::checkmark {
-    order: 1;
-    margin-inline-start: auto;
-  }
 }
 .type::after,
 .symbol-options::after {
