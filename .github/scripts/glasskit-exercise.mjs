@@ -87,7 +87,11 @@ export async function exercise(page, { theme, viewport }) {
   assert.ok(await byId("symbols").isVisible());
   assert.ok(!(await byId("save-settings").isChecked()));
   const link = page.locator(".signature a");
-  assert.equal(await link.getAttribute("href"), "https://github.com/forbish");
+  assert.equal(
+    await link.getAttribute("href"),
+    "https://github.com/forbish/neverknown",
+  );
+  assert.equal(await link.locator("#app-version").count(), 1);
   await link.scrollIntoViewIfNeeded();
   const gap = await page.locator(".signature").evaluate((el) => {
     const r = el.getBoundingClientRect();
@@ -118,11 +122,12 @@ export async function exercise(page, { theme, viewport }) {
       );
       const rect = field.getBoundingClientRect();
       const style = getComputedStyle(field);
-      const ring =
-        parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      const width = parseFloat(style.outlineWidth);
+      const ring = Math.max(0, width + parseFloat(style.outlineOffset));
       return (
         document.activeElement === field &&
-        ring > 0 &&
+        width > 0 &&
+        style.outlineStyle !== "none" &&
         rect.top >= ring &&
         rect.bottom + ring <= visualViewport.height
       );

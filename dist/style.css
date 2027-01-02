@@ -1,4 +1,5 @@
 :root {
+  --gl-color-primary: var(--active);
   color-scheme: light;
   font:
     100%/1.45 -apple-system,
@@ -7,7 +8,7 @@
     sans-serif;
   --bg: #e7d5f5;
   --panel: #eeedf8;
-  --glasskit-preset-tint: rgb(250 247 255 / 0.17);
+  --glasskit-preset-tint: rgb(224 195 255 / 0.17);
   --edge: rgb(255 255 255 / 0.82);
   --reflection: rgb(255 255 255 / 0.25);
   --panel-shadow: rgb(55 44 93 / 0.22);
@@ -15,20 +16,15 @@
   --muted: #403858;
   --line: rgb(50 37 86 / 0.24);
   --soft: rgb(255 255 255 / 0.41);
-  --accent: linear-gradient(150deg, var(--active), var(--thumb));
-  --accent-ink: #ffffff;
   --active: #833db4;
   --focus: #61258c;
   --weak: #ed4059;
   --fair: #ffd02e;
   --strong: #20b96b;
   --signal-ring: #443451;
-  --track: #bfa1d4;
-  --thumb: #7736a6;
   --tooltip-bg: #32264a;
   --tooltip-ink: #ffffff;
   --chrome-ink: #25203d;
-  --appearance-ink: #8b540a;
   --chrome-shadow: rgb(255 255 255 / 0.55);
   --light-background: url("./background-light.webp");
   --dark-background: url("./background-dark.webp");
@@ -39,7 +35,7 @@
   color-scheme: dark;
   --bg: #21122e;
   --panel: #261d3c;
-  --glasskit-preset-tint: rgb(24 17 43 / 0.18);
+  --glasskit-preset-tint: rgb(54 22 79 / 0.18);
   --edge: rgb(224 210 255 / 0.3);
   --reflection: rgb(229 218 255 / 0.15);
   --panel-shadow: rgb(5 3 18 / 0.52);
@@ -47,17 +43,12 @@
   --muted: #dfd5f1;
   --line: rgb(225 211 255 / 0.22);
   --soft: rgb(241 231 255 / 0.1);
-  --accent: linear-gradient(150deg, #694184, #442454);
-  --accent-ink: #fbf4ff;
   --active: #8b45bf;
   --focus: #e2bafa;
   --signal-ring: #e9dfff;
-  --track: #75548b;
-  --thumb: #e5c2fa;
   --tooltip-bg: #e9dbfc;
   --tooltip-ink: #281c3b;
   --chrome-ink: #f6efff;
-  --appearance-ink: #eee0ff;
   --chrome-shadow: rgb(12 6 26 / 0.8);
   --background-image: var(--dark-background);
   --scrim: linear-gradient(180deg, #10091d80, #10091d00 65%, #10091d40);
@@ -121,7 +112,8 @@ main {
     max(1rem, env(safe-area-inset-right)) 1rem
     max(1rem, env(safe-area-inset-left));
 }
-header {
+header.panel {
+  padding: 1rem;
   position: relative;
   text-align: center;
   margin-bottom: 1.45rem;
@@ -129,6 +121,7 @@ header {
   text-shadow: 0 1px 8px var(--chrome-shadow);
 }
 header img.panel {
+  padding: 0;
   display: block;
   margin: 0 auto 0.85rem;
   border-radius: 15px;
@@ -145,28 +138,15 @@ header p {
 }
 button.background-mode {
   position: absolute;
-  inset-block-start: 0.25rem;
-  inset-inline-end: 0;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-color: var(--edge);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--appearance-ink);
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
 }
 button.background-mode:focus-visible {
   outline-color: var(--focus);
 }
 .background-mode svg {
-  display: none;
-}
-:root:not([data-theme]) .background-light,
-:root[data-theme="light"] .background-light,
-:root[data-theme="dark"] .background-dark {
-  display: block;
+  stroke: currentColor;
+  fill: none;
 }
 .panel {
   --gl-shadow-card: 0 14px 40px var(--panel-shadow);
@@ -181,16 +161,9 @@ button.background-mode:focus-visible {
   --glasskit-preset-base-brightness: 1;
   --glasskit-preset-contrast: 1;
   border: 1px solid var(--edge);
-  border-radius: 24px;
   overflow: visible;
 }
-@supports (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px)) {
-  button.background-mode {
-    background: var(--soft);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-}
+
 @supports not (
   (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
 ) {
@@ -229,7 +202,7 @@ button.background-mode:focus-visible {
 #placeholder[aria-hidden="false"] {
   user-select: text;
 }
-button {
+:where(button) {
   width: 100%;
   min-height: 48px;
   padding: 0.55rem 0.75rem;
@@ -241,10 +214,11 @@ button {
   font-weight: 700;
   cursor: pointer;
 }
-button.primary {
-  background: var(--accent);
-  border-color: var(--edge);
-  color: var(--accent-ink);
+.actions .icon-button {
+  --glasskit-preset-tint: color-mix(in srgb, var(--active) 18%, transparent);
+}
+#generate {
+  --glasskit-preset-tint: color-mix(in srgb, var(--active) 30%, transparent);
 }
 button:disabled {
   opacity: 0.5;
@@ -265,6 +239,7 @@ button:active:not(:disabled) {
   font-size: 0.875rem;
 }
 .settings {
+  padding: 0;
   margin-top: 0.85rem;
 }
 .settings-heading {
@@ -346,50 +321,21 @@ input {
 input[type="number"],
 input[type="text"] {
   min-height: 44px;
-  background: var(--soft);
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 9px;
   padding: 0.4rem 0.6rem;
 }
 input[type="number"] {
   width: 100%;
   min-width: 0;
 }
-input[type="range"] {
-  appearance: none;
+#length-control .glass-range {
   display: block;
   width: 100%;
   height: 36px;
   margin: 0;
+  border: 0;
   background: transparent;
-  cursor: pointer;
-}
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 1rem;
-  background: var(--track);
-}
-input[type="range"]::-moz-range-track {
-  height: 6px;
-  border-radius: 1rem;
-  background: var(--track);
-}
-input[type="range"]::-webkit-slider-thumb {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -6px;
-  border: 1px solid var(--edge);
-  border-radius: 50%;
-  background: var(--thumb);
-}
-input[type="range"]::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--edge);
-  border-radius: 50%;
-  background: var(--thumb);
 }
 .row {
   min-height: 46px;
@@ -414,34 +360,9 @@ input[type="range"]::-moz-range-thumb {
   opacity: 0.55;
   cursor: default;
 }
-input[role="switch"] {
-  appearance: none;
-  flex: 0 0 auto;
-  margin: 0 0 0 auto;
-  width: 46px;
-  height: 27px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: var(--soft);
-  cursor: inherit;
-  display: grid;
-  align-items: center;
-  padding: 2px;
-}
-input[role="switch"]::before {
-  content: "";
-  width: 21px;
-  height: 21px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 3px #0005;
-}
-input[role="switch"]:checked {
-  background: var(--active);
-  border-color: var(--active);
-}
-input[role="switch"]:checked::before {
-  justify-self: end;
+.row .glass-toggle {
+  margin-inline-start: auto;
+  flex: none;
 }
 #custom-field {
   padding: 0.65rem 1rem 1rem;
@@ -460,15 +381,14 @@ input[role="switch"]:checked::before {
 .save-settings .row {
   border-top: 0;
 }
-.signature,
 .signature a {
+  padding-inline: 1rem;
   display: flex;
   align-items: center;
   gap: 0.4rem;
 }
 .signature {
   margin: auto auto max(0.9rem, env(safe-area-inset-bottom));
-  padding: 0 1rem;
   border-radius: 999px;
   font-size: 0.9rem;
   color: var(--chrome-ink);
@@ -480,6 +400,9 @@ input[role="switch"]:checked::before {
   font-weight: 600;
   text-decoration: none;
   border-radius: 999px;
+}
+.signature span {
+  font-weight: normal;
 }
 .signature a:hover {
   text-decoration: underline;
@@ -505,9 +428,7 @@ input[role="switch"]:checked::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  input[role="switch"]::before {
-    background: CanvasText;
-  }
+
   button.background-mode:focus-visible {
     outline-color: Highlight;
   }
@@ -558,8 +479,6 @@ button.icon-button {
 .value-row .icon-button {
   flex: 0 0 48px;
   width: 48px;
-  background: transparent;
-  border-color: transparent;
 }
 .eye-slash {
   display: none;
@@ -576,13 +495,21 @@ button.icon-button {
   gap: 0.35rem 0.75rem;
 }
 select {
-  grid-area: 1 / 2;
   appearance: none;
+}
+select.glass-select {
+  --gl-color-primary: var(--focus);
+  --gl-color-text: var(--text);
+  --gl-color-bg-mid: var(--panel);
+  --gl-select-chevron: none;
+  height: auto;
+  width: auto;
+  box-shadow: none;
+  grid-area: 1 / 2;
   min-width: 0;
   min-height: 44px;
   padding: 0.4rem 2rem 0.4rem 0.7rem;
   border: 1px solid var(--line);
-  border-radius: 9px;
   font: inherit;
   background: var(--soft);
   color: var(--text);
@@ -607,80 +534,11 @@ select option {
   position: absolute;
   inset-inline-end: 1rem;
 }
-select:is(:hover, :open) {
+select.glass-select:is(:hover, :open) {
   border-color: var(--focus);
 }
 :is(.type, .symbol-options):has(select:open)::after {
   transform: translateY(2px) rotate(225deg);
-}
-@supports (appearance: base-select) and selector(select::picker(select)) {
-  select,
-  select::picker(select) {
-    appearance: base-select;
-  }
-  select::picker-icon {
-    display: none;
-  }
-  select::picker(select) {
-    margin-block: 6px;
-    min-width: min(240px, 90vw);
-    max-width: 90vw;
-    max-height: min(420px, 55dvh);
-    overflow-y: auto;
-    scrollbar-width: thin;
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--edge);
-    border-radius: 15px;
-    padding: 5px;
-    box-shadow:
-      0 12px 30px var(--panel-shadow),
-      inset 0 1px var(--reflection),
-      0 0 0 100vmax rgb(20 12 40 / 0.16);
-
-    font: inherit;
-  }
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    select::picker(select) {
-      background:
-        linear-gradient(155deg, var(--reflection), transparent 55%),
-        color-mix(in srgb, var(--panel) 38%, transparent);
-      -webkit-backdrop-filter: blur(8px) saturate(150%);
-      backdrop-filter: blur(8px) saturate(150%);
-    }
-  }
-  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    select::picker(select) {
-      background: var(--panel);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      box-shadow: none;
-    }
-  }
-  select option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 10px;
-    border-radius: 10px;
-    background: transparent;
-    font:
-      550 14px/1.35 system-ui,
-      sans-serif;
-    cursor: pointer;
-  }
-  select option:checked {
-    color: var(--focus);
-    background: color-mix(in srgb, var(--focus) 13%, transparent);
-  }
-  select option:is(:hover, :focus-visible) {
-    background: var(--soft);
-    outline-offset: -2px;
-  }
-  select option::checkmark {
-    order: 1;
-    margin-inline-start: auto;
-  }
 }
 .type::after,
 .symbol-options::after {
