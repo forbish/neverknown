@@ -1,4 +1,5 @@
 :root {
+  --gl-color-primary: var(--active);
   color-scheme: light;
   font:
     100%/1.45 -apple-system,
@@ -15,21 +16,15 @@
   --muted: #403858;
   --line: rgb(50 37 86 / 0.24);
   --soft: rgb(255 255 255 / 0.41);
-  --action-tint: var(--active);
-  --accent: linear-gradient(150deg, var(--action-tint), var(--thumb));
-  --accent-ink: #ffffff;
   --active: #833db4;
   --focus: #61258c;
   --weak: #ed4059;
   --fair: #ffd02e;
   --strong: #20b96b;
   --signal-ring: #443451;
-  --track: #bfa1d4;
-  --thumb: #7736a6;
   --tooltip-bg: #32264a;
   --tooltip-ink: #ffffff;
   --chrome-ink: #25203d;
-  --appearance-ink: #8b540a;
   --chrome-shadow: rgb(255 255 255 / 0.55);
   --light-background: url("./background-light.webp");
   --dark-background: url("./background-dark.webp");
@@ -48,18 +43,12 @@
   --muted: #dfd5f1;
   --line: rgb(225 211 255 / 0.22);
   --soft: rgb(241 231 255 / 0.1);
-  --action-tint: #694184;
-  --accent: linear-gradient(150deg, var(--action-tint), #442454);
-  --accent-ink: #fbf4ff;
   --active: #8b45bf;
   --focus: #e2bafa;
   --signal-ring: #e9dfff;
-  --track: #75548b;
-  --thumb: #e5c2fa;
   --tooltip-bg: #e9dbfc;
   --tooltip-ink: #281c3b;
   --chrome-ink: #f6efff;
-  --appearance-ink: #eee0ff;
   --chrome-shadow: rgb(12 6 26 / 0.8);
   --background-image: var(--dark-background);
   --scrim: linear-gradient(180deg, #10091d80, #10091d00 65%, #10091d40);
@@ -123,7 +112,8 @@ main {
     max(1rem, env(safe-area-inset-right)) 1rem
     max(1rem, env(safe-area-inset-left));
 }
-header {
+header.panel {
+  padding: 1rem;
   position: relative;
   text-align: center;
   margin-bottom: 1.45rem;
@@ -131,6 +121,7 @@ header {
   text-shadow: 0 1px 8px var(--chrome-shadow);
 }
 header img.panel {
+  padding: 0;
   display: block;
   margin: 0 auto 0.85rem;
   border-radius: 15px;
@@ -147,28 +138,15 @@ header p {
 }
 button.background-mode {
   position: absolute;
-  inset-block-start: 0.25rem;
-  inset-inline-end: 0;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-color: var(--edge);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--appearance-ink);
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
 }
 button.background-mode:focus-visible {
   outline-color: var(--focus);
 }
 .background-mode svg {
-  display: none;
-}
-:root:not([data-theme]) .background-light,
-:root[data-theme="light"] .background-light,
-:root[data-theme="dark"] .background-dark {
-  display: block;
+  stroke: currentColor;
+  fill: none;
 }
 .panel {
   --gl-shadow-card: 0 14px 40px var(--panel-shadow);
@@ -186,13 +164,7 @@ button.background-mode:focus-visible {
   border-radius: 24px;
   overflow: visible;
 }
-@supports (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px)) {
-  button.background-mode {
-    background: var(--soft);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-}
+
 @supports not (
   (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
 ) {
@@ -231,7 +203,7 @@ button.background-mode:focus-visible {
 #placeholder[aria-hidden="false"] {
   user-select: text;
 }
-button {
+:where(button) {
   width: 100%;
   min-height: 48px;
   padding: 0.55rem 0.75rem;
@@ -243,20 +215,11 @@ button {
   font-weight: 700;
   cursor: pointer;
 }
-button.primary {
-  --glasskit-preset-tint: var(--action-tint);
-  background: var(--accent) var(--glasskit-preset-tint);
-  border-color: var(--edge);
-  color: var(--accent-ink);
+.actions .icon-button {
+  --glasskit-preset-tint: color-mix(in srgb, var(--active) 18%, transparent);
 }
-#copy {
-  --glasskit-preset-tint: color-mix(in srgb, var(--active) 18%, var(--soft));
-  background-color: var(--glasskit-preset-tint);
-}
-@media (prefers-reduced-transparency: reduce) {
-  #copy {
-    background-color: var(--panel);
-  }
+#generate {
+  --glasskit-preset-tint: color-mix(in srgb, var(--active) 30%, transparent);
 }
 button:disabled {
   opacity: 0.5;
@@ -277,6 +240,7 @@ button:active:not(:disabled) {
   font-size: 0.875rem;
 }
 .settings {
+  padding: 0;
   margin-top: 0.85rem;
 }
 .settings-heading {
@@ -358,7 +322,6 @@ input {
 input[type="number"],
 input[type="text"] {
   min-height: 44px;
-  background: var(--soft);
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -369,39 +332,10 @@ input[type="number"] {
   min-width: 0;
 }
 input[type="range"] {
-  appearance: none;
   display: block;
   width: 100%;
   height: 36px;
   margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 1rem;
-  background: var(--track);
-}
-input[type="range"]::-moz-range-track {
-  height: 6px;
-  border-radius: 1rem;
-  background: var(--track);
-}
-input[type="range"]::-webkit-slider-thumb {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -6px;
-  border: 1px solid var(--edge);
-  border-radius: 50%;
-  background: var(--thumb);
-}
-input[type="range"]::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--edge);
-  border-radius: 50%;
-  background: var(--thumb);
 }
 .row {
   min-height: 46px;
@@ -426,34 +360,9 @@ input[type="range"]::-moz-range-thumb {
   opacity: 0.55;
   cursor: default;
 }
-input[role="switch"] {
-  appearance: none;
-  flex: 0 0 auto;
-  margin: 0 0 0 auto;
-  width: 46px;
-  height: 27px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: var(--soft);
-  cursor: inherit;
-  display: grid;
-  align-items: center;
-  padding: 2px;
-}
-input[role="switch"]::before {
-  content: "";
-  width: 21px;
-  height: 21px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 3px #0005;
-}
-input[role="switch"]:checked {
-  background: var(--active);
-  border-color: var(--active);
-}
-input[role="switch"]:checked::before {
-  justify-self: end;
+.row .glass-toggle {
+  margin-inline-start: auto;
+  flex: none;
 }
 #custom-field {
   padding: 0.65rem 1rem 1rem;
@@ -519,9 +428,7 @@ input[role="switch"]:checked::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  input[role="switch"]::before {
-    background: CanvasText;
-  }
+
   button.background-mode:focus-visible {
     outline-color: Highlight;
   }
@@ -572,8 +479,6 @@ button.icon-button {
 .value-row .icon-button {
   flex: 0 0 48px;
   width: 48px;
-  background: transparent;
-  border-color: transparent;
 }
 .eye-slash {
   display: none;
