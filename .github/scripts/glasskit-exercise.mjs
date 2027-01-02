@@ -96,7 +96,37 @@ export async function exercise(page, { theme, viewport }) {
       document.querySelector("main").getBoundingClientRect().bottom - 1
     )
       return -1;
-    return document.documentElement.scrollHeight - scrollY - r.bottom;
+    const pane = el.closest(".scroll-pane");
+    return pane
+      ? pane.scrollHeight -
+          pane.scrollTop -
+          (r.bottom - pane.getBoundingClientRect().top)
+      : document.documentElement.scrollHeight - scrollY - r.bottom;
   });
   assert.ok(gap >= 12 && gap <= 20, "Footer gap " + gap);
+  if (viewport === "mobile") {
+    await byId("customEnabled").click();
+    await byId("custom").focus();
+    const visible = await byId("custom").evaluate(async (field) => {
+      const pane = field.closest(".scroll-pane");
+      pane.scrollTop = pane.scrollHeight;
+      // Simulate a keyboard that leaves the layout viewport unchanged.
+      Object.defineProperty(visualViewport, "height", { value: 500 });
+      visualViewport.dispatchEvent(new Event("resize"));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      const rect = field.getBoundingClientRect();
+      const style = getComputedStyle(field);
+      const ring =
+        parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      return (
+        document.activeElement === field &&
+        ring > 0 &&
+        rect.top >= ring &&
+        rect.bottom + ring <= visualViewport.height
+      );
+    });
+    assert.ok(visible, "Keyboard obscures the custom field focus ring");
+  }
 }

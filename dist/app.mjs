@@ -434,6 +434,8 @@ function extendWallpaper() {
     )
       return false;
     if (window.scrollY !== 96) window.scrollTo(0, 96);
+    // The keyboard can cover a fixed pane without shrinking its layout viewport.
+    pane.style.maxHeight = `${viewport.offsetTop + viewport.height}px`;
     return true;
   }
   align();
