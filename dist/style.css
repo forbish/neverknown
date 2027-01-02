@@ -94,6 +94,26 @@ body::before {
     var(--background-image) 50% 45% / cover no-repeat;
   pointer-events: none;
 }
+.extended-wallpaper {
+  overflow: hidden;
+}
+.extended-wallpaper body {
+  height: calc(100lvh + 224px);
+}
+.extended-wallpaper body::before {
+  position: absolute;
+}
+.scroll-pane {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  scroll-padding-block: 5px;
+  display: flex;
+  flex-direction: column;
+}
+.scroll-pane > * {
+  flex-shrink: 0;
+}
 main {
   width: min(100%, 56rem, max(38rem, 66.667%));
   margin-inline: auto;
