@@ -39,7 +39,12 @@ try {
         }
         return route.fulfill({ path: "dist/" + name });
       });
-      await page.goto(origin);
+      const [css] = await Promise.all([
+        page.waitForResponse(href),
+        page.goto(origin),
+      ]);
+      assert.equal(css.status(), 200);
+      assert.match(css.headers()["content-type"], /^text\/css(?:;|$)/i);
       const link = page.locator('link[href*="glasskit-preset.css"]');
       assert.equal(requests, 1);
       assert.equal(await link.getAttribute("href"), href);
