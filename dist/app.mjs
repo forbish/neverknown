@@ -403,6 +403,80 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted) regenerate();
 });
 
+// Give Safari extra wallpaper above and below its moving browser bars.
+function extendWallpaper() {
+  if (
+    window.top !== window ||
+    !/iPhone/.test(navigator.userAgent) ||
+    window.matchMedia("(display-mode: standalone)").matches ||
+    !CSS.supports("height", "100lvh")
+  )
+    return;
+
+  const pane = document.createElement("div");
+  pane.className = "scroll-pane";
+  document.body.append(pane);
+  if (getComputedStyle(pane).position !== "fixed") {
+    pane.remove();
+    return;
+  }
+  pane.append(document.querySelector("main"), document.querySelector("footer"));
+  document.documentElement.classList.add("extended-wallpaper");
+  const viewport = window.visualViewport;
+  let active = true;
+  function align() {
+    if (
+      !active ||
+      viewport?.scale !== 1 ||
+      !pane.isConnected ||
+      getComputedStyle(pane).position !== "fixed" ||
+      !pane.clientHeight
+    )
+      return false;
+    if (window.scrollY !== 96) window.scrollTo(0, 96);
+    // The keyboard can cover a fixed pane without shrinking its layout viewport.
+    pane.style.maxHeight = `${viewport.offsetTop + viewport.height}px`;
+    return true;
+  }
+  align();
+  window.addEventListener("pagehide", () => {
+    active = false;
+  });
+  window.addEventListener("pageshow", () => {
+    active = true;
+    align();
+  });
+  function resize() {
+    if (!align()) return;
+    const field = document.activeElement;
+    // WebKit can restore the root scroll after rotating with a focused field.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (
+          !align() ||
+          field !== document.activeElement ||
+          !pane.contains(field) ||
+          field === pane
+        )
+          return;
+        const bounds = pane.getBoundingClientRect();
+        const rect = field.getBoundingClientRect();
+        // Leave room for the 2px focus outline and its 3px offset.
+        const top = Math.max(bounds.top, viewport.offsetTop) + 5;
+        const bottom =
+          Math.min(bounds.bottom, viewport.offsetTop + viewport.height) - 5;
+        if (bottom - top < rect.height) return;
+        if (rect.top < top) pane.scrollTop += Math.floor(rect.top - top);
+        else if (rect.bottom > bottom)
+          pane.scrollTop += Math.ceil(rect.bottom - bottom);
+      }),
+    );
+  }
+  viewport?.addEventListener("resize", resize);
+  window.addEventListener("resize", resize);
+}
+
+extendWallpaper();
 renderBackground();
 number.min = minLength;
 number.max = maxLength;

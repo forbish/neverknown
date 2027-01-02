@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { chromium } from "playwright-core";
+import { chromium, devices } from "playwright-core";
 import { exercise } from "./glasskit-exercise.mjs";
 
 const { href, integrity } = JSON.parse(readFileSync(process.argv[2], "utf8"));
@@ -15,6 +15,8 @@ try {
     for (const theme of ["light", "dark"]) {
       const page = await browser.newPage({
         viewport: { width, height },
+        userAgent:
+          viewport === "mobile" ? devices["iPhone 13"].userAgent : undefined,
         colorScheme: theme,
         isMobile: viewport === "mobile",
         hasTouch: viewport === "mobile",
